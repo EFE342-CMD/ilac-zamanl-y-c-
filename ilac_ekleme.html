@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem İlaç Listesi</title>
+    <script src="../Karanlık Mod/theme.js"></script>
+    <link rel="stylesheet" href="../Css/ilac_ekleme.css">
+    <link rel="stylesheet" href="../Karanlık Mod/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <div class="liste-kapsayici">
+        
+        <div class="ust-bar">
+            <i class="fa-solid fa-arrow-left" onclick="history.back()" style="cursor:pointer;"></i>
+            <h1>Sistem İlaç Listesi</h1>
+        </div>
+
+        <div class="ekleme-alani">
+            <input type="text" placeholder="Yeni ilaç ismi girin..." id="yeni-ilac-input">
+          
+            <button class="ekle-butonu" onclick="ilacEkle()">Ekle</button>
+        </div>
+
+        <hr class="ayrac">
+
+        <h2 class="liste-baslik">Mevcut İlaçlar</h2>
+      
+        <div class="ilac-listesi" id="mevcutIlaclarListesi">
+          
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+           
+            apiKey: "AIzaSyADPisrMeZHecATqNFZg2OoANvlN6pL_bI",
+  authDomain: "ilac-zamanlayici.firebaseapp.com",
+  projectId: "ilac-zamanlayici",
+  storageBucket: "ilac-zamanlayici.firebasestorage.app",
+  messagingSenderId: "288018908216",
+  appId: "1:288018908216:web:f392360a3bad224ee992cd",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+       
+        window.ilacEkle = async () => {
+            const input = document.getElementById('yeni-ilac-input');
+            const ilacAdi = input.value.trim();
+            
+            if (ilacAdi === "") return alert("Lütfen bir isim girin!");
+
+            try {
+                
+                await addDoc(collection(db, "onayli_ilaclar"), {
+                    ad: ilacAdi,
+                    eklenme_tarihi: serverTimestamp()
+                });
+                input.value = ""; 
+                ilaclariGetir();
+                alert("İlaç Eklendi") 
+            } catch (e) {
+                console.error("Hata: ", e);
+                alert("Ekleme sırasında bir hata oluştu.");
+            }
+        };
+
+      
+        window.ilaclariGetir = async () => {
+    const listeGövdesi = document.getElementById('mevcutIlaclarListesi');
+    listeGövdesi.innerHTML = "<p style='padding:15px;'>Yükleniyor...</p>";
+
+    const querySnapshot = await getDocs(collection(db, "onayli_ilaclar"));
+    listeGövdesi.innerHTML = ""; 
+
+    querySnapshot.forEach((documentSnapshot) => {
+        const data = documentSnapshot.data();
+        const id = documentSnapshot.id;
+
+        listeGövdesi.innerHTML += `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid #f0f0f0;">
+                <span style="font-weight:500; color:#333;">${data.ad}</span>
+                <div style="display:flex; gap:15px;">
+                    <!-- DÜZENLEME (Kalem) LOGOSU -->
+                    <i class="fa-solid fa-pen" onclick="ilacDuzenle('${id}', '${data.ad}')" style="color:#3498db; cursor:pointer;"></i>
+                    <!-- SİLME LOGOSU -->
+                    <i class="fa-solid fa-trash" onclick="ilacSil('${id}')" style="color:#e74c3c; cursor:pointer;"></i>
+                </div>
+            </div>
+        `;
+    });
+};
+import { updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+window.ilacDuzenle = async (id, eskiAd) => {
+    const yeniAd = prompt("İlacın yeni ismini girin:", eskiAd);
+    
+    if (yeniAd === null || yeniAd.trim() === "" || yeniAd === eskiAd) return;
+
+    try {
+        const ilacRef = doc(db, "onayli_ilaclar", id);
+        await updateDoc(ilacRef, {
+            ad: yeniAd.trim()
+        });
+        alert("İlaç ismi güncellendi!");
+        ilaclariGetir(); 
+    } catch (e) {
+        console.error("Güncelleme hatası: ", e);
+        alert("Güncelleme yapılamadı.");
+    }
+};
+
+    
+        window.ilacSil = async (id) => {
+            if(confirm("Bu ilacı sistemden silmek istediğine emin misin?")) {
+                try {
+                    await deleteDoc(doc(db, "onayli_ilaclar", id));
+                    ilaclariGetir(); 
+                } catch (e) {
+                    alert("Silme işlemi başarısız.");
+                }
+            }
+        };
+
+
+        ilaclariGetir();
+    </script>
+</body>
+</html>

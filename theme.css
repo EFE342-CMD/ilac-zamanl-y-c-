@@ -1,0 +1,265 @@
+
+html:not(.light-mode),
+html:not(.light-mode) body {
+    background-color: #000000 !important;
+    color: #f0f0f0;
+}
+
+html.light-mode,
+html.light-mode body {
+    background-color: #ffffff !important;
+    color: #1a1a1a;
+}
+
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html.light-mode body,
+body.light-mode {
+    background-color: #ffffff !important;
+    color: #1a1a1a;
+}
+
+
+
+body.light-mode .ust-baslik h1,
+html.light-mode .ust-baslik h1 {
+    color: #1a1a1a !important;
+}
+
+body:not(.light-mode) .ust-baslik h1,
+html:not(.light-mode) body .ust-baslik h1[style] {
+    color: #FFD700 !important;
+}
+
+html.light-mode body .ust-baslik,
+body.light-mode .ust-baslik {
+    background-color: #ffffff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+html:not(.light-mode) body .ust-baslik,
+body:not(.light-mode) .ust-baslik {
+    background-color: #0a0a0a;
+}
+
+html.light-mode body .settings-card h2,
+body.light-mode .settings-card h2 {
+    color: #1a1a1a !important;
+}
+
+html.light-mode body .toggle-label,
+body.light-mode .toggle-label {
+    color: #1a1a1a !important;
+}
+
+html:not(.light-mode) body .toggle-label,
+body:not(.light-mode) .toggle-label {
+    color: #f0f0f0 !important;
+}
+
+
+
+html.light-mode body[style*="flex"],
+body.light-mode[style*="flex"] {
+    background-color: #ffffff !important;
+}
+
+html:not(.light-mode) body[style*="flex"],
+body:not(.light-mode)[style*="flex"] {
+    background-color: #000000 !important;
+}
+
+
+html:not(.light-mode) .login-card input, 
+html:not(.light-mode) body[style*="flex"] input,
+body:not(.light-mode) [class*="giris"] input {
+    color: #000000 !important;
+}
+
+
+html:not(.light-mode) body[style*="flex"] input::placeholder,
+body:not(.light-mode) [class*="giris"] input::placeholder {
+    color: #666666 !important;
+}
+
+
+
+html.light-mode body .ust-menu,
+body.light-mode .ust-menu {
+    color: #1a1a1a;
+}
+
+html.light-mode body .tarih-kutusu,
+body.light-mode .tarih-kutusu {
+    background: #e8e8e8;
+    color: #555;
+}
+
+html:not(.light-mode) body .tarih-kutusu,
+body:not(.light-mode) .tarih-kutusu {
+    background: #1a1a1a;
+    color: #aaa;
+}
+
+html.light-mode body .kart,
+body.light-mode .kart {
+    background: #f8f8f8;
+    color: #222;
+}
+
+html.light-mode body .ozet-kart,
+body.light-mode .ozet-kart {
+    background: #eeeeee;
+    color: #222;
+}
+
+
+
+html.light-mode body .form-kapsayici,
+body.light-mode .form-kapsayici {
+    background: #ffffff;
+}
+
+html:not(.light-mode) body .form-kapsayici,
+body:not(.light-mode) .form-kapsayici {
+    background: #0d0d0d;
+}
+
+html.light-mode body .ust-bar,
+body.light-mode .ust-bar {
+    background: #fff;
+    border-color: #ddd;
+}
+
+html:not(.light-mode) body .ust-bar,
+body:not(.light-mode) .ust-bar {
+    background: #111;
+    border-color: #333;
+}
+
+html.light-mode body .ust-bar h1,
+html.light-mode body .bolum label,
+body.light-mode .ust-bar h1,
+body.light-mode .bolum label {
+    color: #1a1a1a;
+}
+
+html:not(.light-mode) body .ust-bar h1,
+html:not(.light-mode) body .bolum label,
+body:not(.light-mode) .ust-bar h1,
+body:not(.light-mode) .bolum label {
+    color: #f0f0f0;
+}
+
+
+html:not(.light-mode) body .input-grup,
+body:not(.light-mode) .input-grup,
+html:not(.light-mode) body .input-grup input,
+html:not(.light-mode) body .input-grup select,
+
+body:not(.light-mode) .input-grup input,
+body:not(.light-mode) .input-grup select {
+    background: #000000 !important;
+    border-color: #444 !important;
+    color: #ffffff !important;
+}
+
+
+html:not(.light-mode) body .form-kapsayici input::placeholder,
+body:not(.light-mode) .form-kapsayici input::placeholder,
+html:not(.light-mode) body .input-grup input::placeholder,
+body:not(.light-mode) .input-grup input::placeholder {
+    color: #ffffff !important;
+}
+
+
+html:not(.light-mode) body input[type="time"]::-webkit-calendar-picker-indicator,
+body:not(.light-mode) input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
+
+
+html:not(.light-mode) body .gun-butonu,
+html:not(.light-mode) body .onem-butonu,
+body:not(.light-mode) .gun-butonu,
+body:not(.light-mode) .onem-butonu {
+    background: #000000 !important;
+    border-color: #444 !important;
+    color: #ffffff !important;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+
+.gun-butonu.secili, 
+.onem-butonu.secili,
+.gun-butonu.active,
+.onem-butonu.active,
+html:not(.light-mode) body .gun-butonu.secili,
+html:not(.light-mode) body .onem-butonu.secili,
+body:not(.light-mode) .gun-butonu.secili,
+body:not(.light-mode) .onem-butonu.secili,
+html:not(.light-mode) body .gun-butonu.active,
+html:not(.light-mode) body .onem-butonu.active,
+body:not(.light-mode) .gun-butonu.active,
+body:not(.light-mode) .onem-butonu.active {
+    background: #007bff !important;    
+    border-color: #0056b3 !important;  
+    color: #ffffff !important;        
+}
+
+
+html.light-mode body .gun-butonu.secili,
+html.light-mode body .onem-butonu.secili,
+body.light-mode .gun-butonu.secili,
+body.light-mode .onem-butonu.secili {
+    background: #007bff !important;
+    border-color: #0056b3 !important;
+    color: #ffffff !important;
+}
+
+
+html.light-mode body .panel-baslik,
+body.light-mode .panel-baslik {
+    color: #1a1a1a !important;
+}
+
+html:not(.light-mode) body .panel-baslik,
+body:not(.light-mode) .panel-baslik {
+    color: #ffffff !important;
+}
+
+html.light-mode body .kutular-alani,
+body.light-mode .kutular-alani {
+    background: transparent;
+}
+
+html.light-mode body .ana-icerik,
+body.light-mode .ana-icerik {
+    color: #1a1a1a;
+}
+
+
+
+html.light-mode body .liste-kapsayici,
+body.light-mode .liste-kapsayici {
+    background: #ffffff;
+}
+
+html:not(.light-mode) body .liste-kapsayici,
+body:not(.light-mode) .liste-kapsayici {
+    background: #000000;
+}
+
+html.light-mode body .ust-bar h1,
+html.light-mode body .liste-baslik,
+body.light-mode .liste-kapsayici .ust-bar h1,
+body.light-mode .liste-baslik {
+    color: #1a1a1a;
+}
+
+html:not(.light-mode) body .liste-kapsayici .ust-bar h1,
+body:not(.light-mode) .liste-baslik {
+    color: #f0f0f0;
+}

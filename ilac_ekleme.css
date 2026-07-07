@@ -1,0 +1,106 @@
+body {
+    margin: 0;
+    padding: 0;
+    background-color: white; 
+    font-family: sans-serif;
+}
+
+.liste-kapsayici {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 20px;
+    background: white;
+    min-height: 100vh;
+}
+
+.ust-bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.ust-bar h1 {
+    font-size: 20px;
+    margin: 0;
+    color: #333;
+}
+
+/* Ekleme Bölümü */
+.ekleme-alani {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#yeni-ilac-input {
+    flex: 1;
+    padding: 12px 15px;
+    border: 2px solid #ced4da;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+}
+
+.ekle-butonu {
+    background-color: #4caf50; 
+    color: white;
+    border: none;
+    padding: 0 25px;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.ayrac {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 20px 0;
+}
+
+.liste-baslik {
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 15px;
+}
+
+/* İlaç Kartları */
+.ilac-listesi {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ilac-kart {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 15px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.ilac-kart span {
+    font-weight: bold;
+    color: #333;
+}
+
+.aksiyonlar {
+    display: flex;
+    gap: 20px;
+}
+
+.aksiyonlar i {
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.mavi-ikon { color: #3b82f6; }
+.kirmizi-ikon { color: #ef4444; }
+
+/* Mobil Uyumluluk */
+@media (max-width: 400px) {
+    .liste-kapsayici { padding: 15px; }
+    .ekle-butonu { padding: 0 15px; }
+}

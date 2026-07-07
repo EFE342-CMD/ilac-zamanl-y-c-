@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Med Track Pro - Akilli Takvim</title>
+    <script src="../Karanlık Mod/theme.js"></script>
+    <script src="../giris-cıkıs/kullanici-oturum.js"></script>
+    <link rel="stylesheet" href="../Css/kullanici_panel.css">
+    <link rel="stylesheet" href="../Karanlık Mod/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .kart.kritik { border-left: 6px solid #ff4d4d !important; background-color: #fff5f5; }
+        .kart.orta { border-left: 6px solid #ffa500 !important; background-color: #fffaf0; }
+        .kart.az { border-left: 6px solid #3498db !important; background-color: #f0f7ff; }
+        .kart.kritik .mavi-ikon { color: #ff4d4d; }
+        .kart.orta .mavi-ikon { color: #ffa500; }
+        .kart.az .mavi-ikon { color: #3498db; }
+        html:not(.light-mode) .kart.kritik,
+        body:not(.light-mode) .kart.kritik { background-color: #2a1515; }
+        html:not(.light-mode) .kart.orta,
+        body:not(.light-mode) .kart.orta { background-color: #2a2010; }
+        html:not(.light-mode) .kart.az,
+        body:not(.light-mode) .kart.az { background-color: #15202a; }
+    </style>
+</head>
+<body>
+
+    <div class="tam-ekran-kapsayici">
+        <div class="ust-menu">
+            <div class="kullanici">
+                <h1>Med Track Pro</h1>
+                <p id="tarih-bilgi">Bugün: </p>
+            </div>
+            <i class="fa-solid fa-power-off cikis-butonu" onclick="KullaniciOturum.cikisYap(); location.href='ana sayfa.html'"></i>
+        </div>
+        <div class="takvim-alani" id="takvim"></div>
+        <div class="ana-icerik">
+            <div class="ilaclar-kolonu" id="ilac-listesi">
+                <p style="text-align:center; color:rgb(0, 0, 0);">Yukleniyor...</p>
+            </div>
+            <div class="sag-kolon">
+                <div class="ozet-kart">
+                    <h3>Haftalık Özet</h3>
+                    <div id="ozet-icerik" class="ozet-icerik">
+                        <p class="ozet-yukleniyor">Yükleniyor...</p>
+                    </div>
+                </div>
+                <button class="ana-ekle-butonu" onclick="location.href='ilac_ekleme_kullanici.html'">+ İlaç Ekle</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        if (!KullaniciOturum.sayfayiKoru()) throw new Error('Oturum yok');
+        const aktifKullaniciEmail = KullaniciOturum.getAktifEmail();
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyADPisrMeZHecATqNFZg2OoANvlN6pL_bI",
+            authDomain: "ilac-zamanlayici.firebaseapp.com",
+            projectId: "ilac-zamanlayici",
+            storageBucket: "ilac-zamanlayici.firebasestorage.app",
+            messagingSenderId: "288018908216",
+            appId: "1:288018908216:web:f392360a3bad224ee992cd",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const gunlerTamAd = ["Pazar", "Pazartesi", "Sal\u0131", "\u00c7ar\u015famba", "Per\u015fembe", "Cuma", "Cumartesi"];
+        const gunlerKisaAd = ["Pa", "Pt", "Sa", "\u00c7a", "Pe", "Cu", "Ct"];
+        const takvimKapsayici = document.getElementById('takvim');
+        const tarihBilgi = document.getElementById('tarih-bilgi');
+        const bugun = new Date();
+        let secilenGunAdi = gunlerTamAd[bugun.getDay()];
+        let secilenBugunMu = true;
+        const zamanlayicilar = new Map();
+        const UC_DK = 3 * 60 * 1000;
+
+        tarihBilgi.innerText = "Bug\u00fcn: " + bugun.toLocaleDateString('tr-TR');
+
+        function bugunAnahtar() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function alinanKayitlariOku() {
+            return JSON.parse(localStorage.getItem(KullaniciOturum.depolamaAnahtari('alinanIlaclar')) || '{}');
+        }
+
+        function ertelenmisKayitlariOku() {
+            return JSON.parse(localStorage.getItem(KullaniciOturum.depolamaAnahtari('ertelenmisIlacSaatleri')) || '{}');
+        }
+
+        function ertelendiBayraklariOku() {
+            return JSON.parse(localStorage.getItem(KullaniciOturum.depolamaAnahtari('ertelendiIlaclar')) || '{}');
+        }
+
+        function alinmadiKayitlariOku() {
+            return JSON.parse(localStorage.getItem(KullaniciOturum.depolamaAnahtari('alinmadiIlaclar')) || '{}');
+        }
+
+
+
+        function kayitAnahtar(docId) {
+            return docId + '_' + bugunAnahtar();
+        }
+
+        function alindiMi(docId) {
+            return alinanKayitlariOku()[kayitAnahtar(docId)] === true;
+        }
+
+        function alinmadiMi(docId) {
+            return alinmadiKayitlariOku()[kayitAnahtar(docId)] === true;
+        }
+
+        function ertelendiMi(docId) {
+            return ertelendiBayraklariOku()[kayitAnahtar(docId)] === true;
+        }
+        
+
+        function efektifSaat(docId, veri) {
+            const ertelenmis = ertelenmisKayitlariOku();
+            return ertelenmis[kayitAnahtar(docId)] || veri.saat || '00:00';
+        }
+
+        function saattenMs(saatStr) {
+            const parcalar = saatStr.split(':').map(Number);
+            const hedef = new Date();
+            hedef.setHours(parcalar[0], parcalar[1], 0, 0);
+            return hedef.getTime() - Date.now();
+        }
+
+        function vaktiGeldiMi(docId, veri) {
+            if (!secilenBugunMu || alindiMi(docId) || alinmadiMi(docId)) return false;
+            return saattenMs(efektifSaat(docId, veri)) <= 0;
+        }
+
+        function alinmadiIsaretle(docId) {
+            if (alindiMi(docId) || alinmadiMi(docId)) return;
+            const alinmadilar = alinmadiKayitlariOku();
+            alinmadilar[kayitAnahtar(docId)] = true;
+            localStorage.setItem(KullaniciOturum.depolamaAnahtari('alinmadiIlaclar'), JSON.stringify(alinmadilar));
+            ilaclariGetir(secilenGunAdi);
+        }
+
+        function ucDakikaZamanlayiciKur(docId, veri) {
+            const timerKey = docId + '_alinmadi';
+            if (zamanlayicilar.has(timerKey)) clearTimeout(zamanlayicilar.get(timerKey));
+
+            const saat = efektifSaat(docId, veri);
+            const gecenMs = -saattenMs(saat);
+
+            if (gecenMs >= UC_DK) {
+                alinmadiIsaretle(docId);
+                return;
+            }
+
+            const kalan = UC_DK - gecenMs;
+            zamanlayicilar.set(timerKey, setTimeout(() => alinmadiIsaretle(docId), kalan));
+        }
+
+        function vakitBaslat(docId, veri) {
+            if (alindiMi(docId) || alinmadiMi(docId)) return;
+            if (saattenMs(efektifSaat(docId, veri)) > 0) return;
+            ucDakikaZamanlayiciKur(docId, veri);
+        }
+
+        function hatirlaticiKur(docId, veri) {
+            if (!secilenBugunMu || alindiMi(docId) || alinmadiMi(docId)) return;
+            const saat = efektifSaat(docId, veri);
+            const kalan = saattenMs(saat);
+            if (zamanlayicilar.has(docId)) {
+                clearTimeout(zamanlayicilar.get(docId));
+                zamanlayicilar.delete(docId);
+            }
+            if (kalan <= 0) {
+                vakitBaslat(docId, veri);
+                return;
+            }
+            zamanlayicilar.set(docId, setTimeout(() => {
+                vakitBaslat(docId, veri);
+                if (!ertelendiMi(docId)) {
+                    alert('Ilac hatirlatmasi: ' + (veri.ad || 'Ilac') + ' alma saati geldi (' + saat + ').');
+                }
+                ilaclariGetir(secilenGunAdi);
+            }, kalan));
+        }
+
+        function tumHatirlaticilariKur(ilaclar) {
+            zamanlayicilar.forEach((t) => clearTimeout(t));
+            zamanlayicilar.clear();
+            if (!secilenBugunMu) return;
+            ilaclar.forEach(({ id, veri }) => {
+                hatirlaticiKur(id, veri);
+                if (vaktiGeldiMi(id, veri)) ucDakikaZamanlayiciKur(id, veri);
+            });
+        }
+
+        function haftalikOzetGuncelle(tumIlaclar) {
+            const ozetAlani = document.getElementById('ozet-icerik');
+            if (!ozetAlani) return;
+            
+            const alinanlar = alinanKayitlariOku();
+            const alinmadilar = alinmadiKayitlariOku();
+            
+            let html = '';
+            
+            for (let i = -3; i <= 3; i++) {
+                const tarih = new Date();
+                tarih.setDate(bugun.getDate() + i);
+                
+                const tarihStr = tarih.toISOString().split('T')[0];
+                const gunIndex = tarih.getDay();
+                const gunAdiTam = gunlerTamAd[gunIndex];
+                const gunAdiKisa = gunlerKisaAd[gunIndex];
+                
+                let alindiSay = 0;
+                let alinmadiSay = 0;
+                let toplamSay = 0;
+                
+                tumIlaclar.forEach(ilac => {
+                    const veri = ilac.veri;
+                    const docId = ilac.id;
+                    if (veri.gunler && Array.isArray(veri.gunler) && veri.gunler.includes(gunAdiTam)) {
+                        toplamSay++;
+                        const key = docId + '_' + tarihStr;
+                        if (alinanlar[key]) alindiSay++;
+                        else if (alinmadilar[key]) alinmadiSay++;
+                    }
+                });
+                
+                const bugunMu = i === 0;
+                const gunGosterim = bugunMu ? 'Bugün' : gunAdiKisa;
+                const gunClass = bugunMu ? 'haftalik-gun-ad secili-gun' : 'haftalik-gun-ad';
+                
+                let durumHtml = '';
+                if (toplamSay === 0) {
+                    durumHtml = '<span class="durum-bekliyor">-</span>';
+                } else {
+                    const bekleyenSay = toplamSay - alindiSay - alinmadiSay;
+                    let parcalar = [];
+                    if (alindiSay > 0) parcalar.push('<span class="durum-alindi"><i class="fa-solid fa-check"></i> ' + alindiSay + '</span>');
+                    if (alinmadiSay > 0) parcalar.push('<span class="durum-alinmadi"><i class="fa-solid fa-xmark"></i> ' + alinmadiSay + '</span>');
+                    if (alindiSay === 0 && alinmadiSay === 0) {
+                        parcalar.push('<span class="durum-bekliyor"><i class="fa-regular fa-clock"></i> ' + toplamSay + '</span>');
+                    } else if (bekleyenSay > 0) {
+                        parcalar.push('<span class="durum-bekliyor"><i class="fa-regular fa-clock"></i> ' + bekleyenSay + '</span>');
+                    }
+                    durumHtml = parcalar.join('');
+                }
+                
+                html += '<div class="haftalik-gun">' +
+                            '<span class="' + gunClass + '">' + gunGosterim + '</span>' +
+                            '<div class="haftalik-durum">' + durumHtml + '</div>' +
+                        '</div>';
+            }
+            
+            ozetAlani.innerHTML = html;
+        }
+
+        window.ilacAl = function (docId) {
+            const kayit = alinanKayitlariOku();
+            kayit[kayitAnahtar(docId)] = true;
+            localStorage.setItem(KullaniciOturum.depolamaAnahtari('alinanIlaclar'), JSON.stringify(kayit));
+            [docId, docId + '_alinmadi'].forEach((k) => {
+                if (zamanlayicilar.has(k)) {
+                    clearTimeout(zamanlayicilar.get(k));
+                    zamanlayicilar.delete(k);
+                }
+            });
+            if (zamanlayicilar.has(docId)) {
+                clearTimeout(zamanlayicilar.get(docId));
+                zamanlayicilar.delete(docId);
+            }
+            ilaclariGetir(secilenGunAdi);
+        };
+    
+        window.ilacErtele = function (docId, mevcutSaat) {
+            const parcalar = mevcutSaat.split(':').map(Number);
+            const yeni = new Date();
+            yeni.setHours(parcalar[0], parcalar[1] + 5, 0, 0);
+            const yeniSaat = String(yeni.getHours()).padStart(2, '0') + ':' + String(yeni.getMinutes()).padStart(2, '0');
+            const ertelenmis = ertelenmisKayitlariOku();
+            ertelenmis[kayitAnahtar(docId)] = yeniSaat;
+            localStorage.setItem(KullaniciOturum.depolamaAnahtari('ertelenmisIlacSaatleri'), JSON.stringify(ertelenmis));
+            const bayraklar = ertelendiBayraklariOku();
+            bayraklar[kayitAnahtar(docId)] = true;
+            localStorage.setItem(KullaniciOturum.depolamaAnahtari('ertelendiIlaclar'), JSON.stringify(bayraklar));
+            if (zamanlayicilar.has(docId + '_alinmadi')) {
+                clearTimeout(zamanlayicilar.get(docId + '_alinmadi'));
+                zamanlayicilar.delete(docId + '_alinmadi');
+            }
+            alert(yeniSaat + ' saatine ertelendi (5 dakika). Tekrar uyari gelmeyecek.');
+            ilaclariGetir(secilenGunAdi);
+        };
+
+        async function ilaclariGetir(gunAdi, bugunMu) {
+            if (gunAdi) secilenGunAdi = gunAdi;
+            if (typeof bugunMu === 'boolean') secilenBugunMu = bugunMu;
+
+            const listeAlani = document.getElementById('ilac-listesi');
+            listeAlani.innerHTML = '<p style="text-align:center; color:gray;">' + secilenGunAdi + ' gunu ilaclari kontrol ediliyor...</p>';
+
+            try {
+                const querySnapshot = await getDocs(
+                    query(collection(db, "ilaclar"), where("kullaniciEmail", "==", aktifKullaniciEmail))
+                );
+                listeAlani.innerHTML = "";
+                let sayac = 0;
+                const bugununIlaclari = [];
+                const tumIlaclar = [];
+
+                querySnapshot.forEach((docSnap) => {
+                    const veri = docSnap.data();
+                    const docId = docSnap.id;
+                    
+                    tumIlaclar.push({ id: docId, veri });
+
+                    if (veri.gunler && Array.isArray(veri.gunler) && veri.gunler.includes(secilenGunAdi)) {
+                        sayac++;
+                        bugununIlaclari.push({ id: docId, veri });
+
+                        let onemClass = "";
+                        const onemDerecesi = veri.onem ? veri.onem.toLowerCase() : "";
+                        if (onemDerecesi === "kritik") onemClass = "kritik";
+                        else if (onemDerecesi === "orta") onemClass = "orta";
+                        else if (onemDerecesi === "az") onemClass = "az";
+
+                        const gosterilenSaat = secilenBugunMu ? efektifSaat(docId, veri) : (veri.saat || '--:--');
+                        const alindi = secilenBugunMu && alindiMi(docId);
+                        const alinmadi = secilenBugunMu && alinmadiMi(docId);
+                        const vaktiGeldi = vaktiGeldiMi(docId, veri);
+                        const ertelendi = ertelendiMi(docId);
+
+                        let ekstraClass = '';
+                        if (alindi) ekstraClass += ' alindi';
+                        if (alinmadi) ekstraClass += ' alinmadi';
+                        if (vaktiGeldi && !alindi && !alinmadi) ekstraClass += ' vakti-geldi';
+
+                        let aksiyonHtml = '';
+                        if (secilenBugunMu && vaktiGeldi && !alindi && !alinmadi) {
+                            if (ertelendi) {
+                                aksiyonHtml = '<div class="ilac-aksiyonlar"><button type="button" class="btn-al" onclick="ilacAl(\'' + docId + '\')">Al</button></div>';
+                            } else {
+                                aksiyonHtml = '<div class="ilac-aksiyonlar"><button type="button" class="btn-al" onclick="ilacAl(\'' + docId + '\')">Al</button><button type="button" class="btn-ertele" onclick="ilacErtele(\'' + docId + '\', \'' + gosterilenSaat + '\')">Ertele</button></div>';
+                            }
+                        }
+
+                        const alinmadiEtiket = alinmadi ? '<span class="alinmadi-etiket">Al\u0131nmad\u0131</span>' : '';
+
+                        listeAlani.innerHTML +=
+                            '<div class="kart ' + onemClass + ekstraClass + '" data-id="' + docId + '">' +
+                            '<div class="kart-detay"><i class="fa-solid fa-pills mavi-ikon"></i><div>' +
+                            '<strong>' + (veri.ad || "Isimsiz Ilac") + '</strong>' +
+                            '<small>' + gosterilenSaat + ' - ' + (veri.adet || 0) + ' ' + (veri.birim || '') + '</small>' +
+                            alinmadiEtiket + '</div></div>' +
+                            '<div class="kart-durum"><i class="fa-solid fa-circle-check" style="color: ' + (alindi ? '#22c55e' : alinmadi ? '#ef4444' : '#ddd') + ';"></i></div>' +
+                            aksiyonHtml + '</div>';
+                    }
+                });
+
+                if (sayac === 0) {
+                    listeAlani.innerHTML = '<p style="text-align:center; color:gray; margin-top:20px;">Bu gun icin planlanmis ilac yok.</p>';
+                    haftalikOzetGuncelle(tumIlaclar);
+                } else {
+                    tumHatirlaticilariKur(bugununIlaclari);
+                    haftalikOzetGuncelle(tumIlaclar);
+                }
+            } catch (hata) {
+                console.error("Veri cekme hatasi:", hata);
+                listeAlani.innerHTML = "Veriler yuklenemedi.";
+            }
+        }
+
+        for (let i = -3; i <= 3; i++) {
+            const tarih = new Date();
+            tarih.setDate(bugun.getDate() + i);
+            const gunIndex = tarih.getDay();
+            const gunAdiKisa = gunlerKisaAd[gunIndex];
+            const gunAdiTam = gunlerTamAd[gunIndex];
+            const gunSayisi = tarih.getDate();
+            const bugunMu = i === 0;
+
+            const kutu = document.createElement('div');
+            kutu.className = 'tarih-kutusu';
+            if (bugunMu) {
+                kutu.classList.add('secili');
+                ilaclariGetir(gunAdiTam, true);
+            }
+            kutu.innerHTML = gunAdiKisa + '<br>' + gunSayisi;
+            kutu.onclick = function () {
+                document.querySelectorAll('.tarih-kutusu.secili').forEach((el) => el.classList.remove('secili'));
+                this.classList.add('secili');
+                ilaclariGetir(gunAdiTam, bugunMu);
+            };
+            takvimKapsayici.appendChild(kutu);
+        }
+    </script>
+</body>
+</html>

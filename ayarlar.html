@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Med Track Pro | Ayarlar</title>
+    
+    <script src="../Karanlık Mod/theme.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../Karanlık Mod/ayarlar.css">
+    <link rel="stylesheet" href="../Karanlık Mod/theme.css">
+    <style>
+       
+       
+    </style>
+</head>
+<body>
+    <a href="ana sayfa.html" class="geri-butonu">← Geri Dön</a>
+    
+    <header class="ust-baslik">
+        <h1 style="color: white;">MED TRACK PRO</h1>
+    </header>
+
+    <main class="konteyner mt-5">
+        <div class="satir justify-content-center">
+            <div class="col-md-8">
+                <div class="ayarlar-karti" style="position: absolute;
+                left: 
+                420px;
+                width: 800px;
+                ">
+                    <h2 class="text-center mb-4" style="color: #FFD700;">Ayarlar</h2>
+                    
+                    <div class="gecis-kapsayici">
+                        <span class="gecis-etiketi">Karanlık Mod</span>
+                        <div class="gecis-anahtari" id="temaGecisi">
+                            <div class="gecis-sürgüsü"></div>
+                        </div>
+                        <span class="gecis-etiketi">Aydınlık Mod</span>
+                    </div>
+
+                    <hr style="border-color: rgba(255, 255, 255, 0.2);">
+
+                    </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const temaGecisi = document.getElementById('temaGecisi');
+        const gövde = document.body;
+        
+        
+        const mevcutTema = localStorage.getItem('theme') || 'dark';
+        
+       
+        if (mevcutTema === 'light') {
+            document.documentElement.classList.add('light-mode');
+            gövde.classList.add('light-mode');
+            temaGecisi.classList.add('aktif');
+        }
+        
+    
+        temaGecisi.addEventListener('click', function() {
+            const acik = document.documentElement.classList.toggle('light-mode');
+            gövde.classList.toggle('light-mode', acik);
+            temaGecisi.classList.toggle('aktif', acik);
+            localStorage.setItem('theme', acik ? 'light' : 'dark');
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

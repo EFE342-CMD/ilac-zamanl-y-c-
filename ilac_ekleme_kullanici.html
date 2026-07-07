@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İlaç Ekle</title>
+    <script src="../Karanlık Mod/theme.js"></script>
+    <script src="../giris-cıkıs/kullanici-oturum.js"></script>
+    <link rel="stylesheet" href="../Css/ilac_ekleme_kullanici.css">
+    <link rel="stylesheet" href="../Karanlık Mod/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <div class="form-kapsayici">
+        <div class="ust-bar">
+            <i class="fa-solid fa-arrow-left" onclick="location.href='kullanici_panel.html'" style="cursor:pointer;"></i>
+            <h1>İlaç Ekle</h1>
+        </div>
+
+        <div class="form-icerik">
+            
+            <input type="hidden" id="duzenlenen-id">
+
+            <div class="bolum">
+                <label>İlaç seçimi</label>
+                <div class="input-grup">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <select id="ilac-secimi">
+                        <option value="" disabled selected>Yükleniyor...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="bolum">
+                <label>Doz bilgileri</label>
+                <div class="satir">
+                    <div class="input-grup esnek">
+                        <i class="fa-solid fa-hashtag"></i>
+                        <input type="number" placeholder="Doz" id="doz-input">
+                    </div>
+                    <div class="input-grup esnek">
+                        <i class="fa-solid fa-sort"></i>
+                        <select id="birim-select" >
+                            <option>Tablet</option>
+                            <option>Mg</option>
+                            <option>Ml</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="bolum">
+                    <div class="input-grup tam-genislik">
+                        <i class="fa-solid fa-clock"></i>
+                        <input type="time" value="08:00" id="saat-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bolum">
+                <label>Günler</label>
+                <div class="gun-listesi" id="gun-grubu">
+                    <button type="button" class="gun-butonu" onclick="secimYap(this)">Pazartesi</button>
+                    <button type="button" class="gun-butonu" onclick="secimYap(this)">Salı</button>
+                    <button type="button" class="gun-butonu" onclick="secimYap(this)">Çarşamba</button>
+                    <button type="button" class="gun-butonu" onclick="secimYap(this)">Perşembe</button>
+                    <button type="button" class="gun-butonu" onclick="secimYap(this)">Cuma</button>
+                    <button type="button" class="gun-butonu" onclick="secimYap(this)">Cumartesi</button>
+                    <button type="button" class="gun-butonu" onclick="secimYap(this)">Pazar</button>
+                </div>
+            </div>
+
+            <div class="bolum">
+                <label>Önem</label>
+                <div class="onem-listesi" id="onem-grubu">
+                    <button type="button" class="onem-butonu" onclick="tekliSecim(this)">Kritik</button>
+                    <button type="button" class="onem-butonu aktif" onclick="tekliSecim(this)">Orta</button>
+                    <button type="button" class="onem-butonu" onclick="tekliSecim(this)">Az</button>
+                </div>
+            </div>
+
+            <button class="kaydet-butonu" id="ana-buton" onclick="sistemeKaydet()">Sisteme Kaydet</button>
+
+            <hr class="ayrac">
+            <label>Kayıtlı İlaçlarınız</label>
+            <div class="kayitli-kart" id="kayitli-ilaclar-listesi"></div>
+        </div>
+    </div>
+
+    <script>
+        function secimYap(element) { 
+            element.classList.toggle('aktif'); 
+        }
+        function tekliSecim(element) {
+            const isAktif = element.classList.contains('aktif');
+            const grup = element.parentElement.querySelectorAll('button');
+            grup.forEach(btn => btn.classList.remove('aktif'));
+            
+            if (!isAktif) {
+                element.classList.add('aktif');
+            }
+        }
+        function planlaIlacHatirlaticisi(ad, saat, gunler) {
+            const gunlerTam = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+            const bugun = gunlerTam[new Date().getDay()];
+            if (!gunler.includes(bugun)) return;
+            const [h, m] = saat.split(':').map(Number);
+            const hedef = new Date();
+            hedef.setHours(h, m, 0, 0);
+            const kalan = hedef.getTime() - Date.now();
+            if (kalan > 0) {
+                setTimeout(() => {
+                    alert("İlaç hatırlatması: " + ad + " alma saati geldi (" + saat + ").");
+                }, kalan);
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, updateDoc, serverTimestamp, getDoc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        if (!KullaniciOturum.sayfayiKoru()) throw new Error('Oturum yok');
+        const aktifKullaniciEmail = KullaniciOturum.getAktifEmail();
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyADPisrMeZHecATqNFZg2OoANvlN6pL_bI",
+            authDomain: "ilac-zamanlayici.firebaseapp.com",
+            projectId: "ilac-zamanlayici",
+            storageBucket: "ilac-zamanlayici.firebasestorage.app",
+            messagingSenderId: "288018908216",
+            appId: "1:288018908216:web:f392360a3bad224ee992cd",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+    ///   
+        window.addEventListener('DOMContentLoaded', async () => {
+            const selectMenusu = document.getElementById('ilac-secimi');
+            try {
+                const querySnapshot = await getDocs(collection(db, "onayli_ilaclar"));
+                selectMenusu.innerHTML = '<option value="" disabled selected>Listeden bir ilaç seçin</option>';
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    let opt = document.createElement('option');
+                    opt.value = data.ad;
+                    opt.innerHTML = data.ad;
+                    selectMenusu.appendChild(opt);
+                });
+            } catch (e) { console.error("Admin listesi çekilemedi:", e); }
+
+            await kayitliIlaclariGetir();
+        });
+
+    
+        window.kayitliIlaclariGetir = async () => {
+            const listeAlani = document.getElementById('kayitli-ilaclar-listesi');
+            if(!listeAlani) return;
+            listeAlani.innerHTML = "<p style='text-align:center;'>Yükleniyor...</p>";
+            
+            try {
+                const querySnapshot = await getDocs(
+                    query(collection(db, "ilaclar"), where("kullaniciEmail", "==", aktifKullaniciEmail))
+                );
+                listeAlani.innerHTML = ""; 
+
+                if (querySnapshot.empty) {
+                    listeAlani.innerHTML = "<p style='text-align:center; color:gray;'>Henüz ilaç eklemediniz.</p>";
+                    return;
+                }
+
+                querySnapshot.forEach((docSnap) => {
+                    const ilac = docSnap.data();
+                    const id = docSnap.id;
+                    
+                
+                    const gunlerMetni = (ilac.gunler && Array.isArray(ilac.gunler)) ? ilac.gunler.join(", ") : "Gün seçilmemiş";
+
+                    listeAlani.innerHTML += `
+                        <div class="kayitli-kart-item ${ilac.onem === 'Kritik' ? 'kritik' : (ilac.onem === 'Orta' ? 'orta' : (ilac.onem === 'Az' ? 'az' : ''))}">
+                            <div>
+                                <div class="kart-ad">${ilac.ad || 'İsimsiz'}</div>
+                                <span class="kart-bilgi">
+                                    <i class="fa-solid fa-clock"></i> ${ilac.saat || '--:--'} |
+                                    <i class="fa-solid fa-pills"></i> ${ilac.adet || 0} ${ilac.birim || ''}
+                                </span><br>
+                                <small class="kart-gunler">${gunlerMetni}</small>
+                            </div>
+                            <div class="kart-ikonlar">
+                                <i class="fa-solid fa-pen-to-square ikon-duzenle" onclick="kullaniciIlacDuzenle('${id}')"></i>
+                                <i class="fa-solid fa-trash ikon-sil" onclick="kullaniciIlacSil('${id}')"></i>
+                            </div>
+                        </div>`;
+                });
+            } catch (hata) {
+                console.error("Liste hatası:", hata);
+                listeAlani.innerHTML = "Veriler alınırken hata oluştu: " + hata.message;
+            }
+        };
+
+       
+        window.sistemeKaydet = async () => {
+            const anaButon = document.getElementById('ana-buton');
+            
+            const duzenlenenId = document.getElementById('duzenlenen-id').value;
+            const ilac = document.getElementById('ilac-secimi').value;
+            const doz = document.getElementById('doz-input').value;
+            const birim = document.getElementById('birim-select').value;
+            const saat = document.getElementById('saat-input').value;
+            const gunler = Array.from(document.querySelectorAll('.gun-butonu.aktif')).map(btn => btn.innerText);
+            const onem = document.querySelector('.onem-butonu.aktif')?.innerText || "Orta";
+
+            const eksikler = [];
+            if(!ilac) eksikler.push("İlaç Seçimi");
+            if(!doz) eksikler.push("Doz Bilgisi");
+            if(gunler.length === 0) eksikler.push("Gün Seçimi");
+
+            if(eksikler.length > 0) {
+                alert("Lütfen şu alanları doldurun:\n- " + eksikler.join("\n- "));
+                return;
+            }
+
+            anaButon.disabled = true;
+            const orijinalMetin = anaButon.innerText;
+            anaButon.innerText = "Kaydediliyor...";
+
+            const veri = { ad: ilac, adet: doz, birim, saat, gunler, onem, kullaniciEmail: aktifKullaniciEmail, guncelleme_tarihi: serverTimestamp() };
+
+            try {
+                if(duzenlenenId) {
+                    const mevcut = await getDoc(doc(db, "ilaclar", duzenlenenId));
+                    if (!mevcut.exists() || mevcut.data().kullaniciEmail !== aktifKullaniciEmail) {
+                        alert("Bu ilacı düzenleme yetkiniz yok.");
+                        return;
+                    }
+                    await updateDoc(doc(db, "ilaclar", duzenlenenId), veri);
+                } else {
+                    await addDoc(collection(db, "ilaclar"), { ...veri, alindiMi: false });
+                    planlaIlacHatirlaticisi(ilac, saat, gunler);
+                }
+                
+                
+                document.getElementById('ilac-secimi').value = "";
+                document.getElementById('doz-input').value = "";
+                document.getElementById('birim-select').selectedIndex = 0;
+                document.getElementById('saat-input').value = "08:00";
+                document.getElementById('duzenlenen-id').value = "";
+                
+               
+                document.querySelectorAll('.gun-butonu, .onem-butonu').forEach(b => {
+                    b.classList.remove('aktif', 'secili', 'active');
+                });
+                
+               
+                document.querySelectorAll('.onem-butonu').forEach(btn => {
+                    if (btn.innerText.trim() === 'Orta') {
+                        btn.classList.add('aktif', 'secili');
+                    }
+                });
+
+                
+                anaButon.innerText = "Sisteme Kaydet";
+                anaButon.style.backgroundColor = "";
+                
+                
+                if(duzenlenenId) {
+                    alert("İlaç başarıyla güncellendi!");
+                } else {
+                    alert("İlaç başarıyla eklendi! Bugün için " + saat + " saatinde hatırlatma alacaksınız.");
+                }
+
+                await kayitliIlaclariGetir();
+            } catch (e) { 
+                alert("İşlem sırasında bir hata oluştu!"); 
+                console.error(e); 
+            } finally {
+                anaButon.disabled = false;
+      
+                if (!document.getElementById('duzenlenen-id').value) {
+                    anaButon.innerText = "Sisteme Kaydet";
+                }
+            }
+        };
+
+      
+        window.kullaniciIlacSil = async (id) => {
+            if(confirm("Silmek istiyor musunuz?")) {
+                try {
+                    const mevcut = await getDoc(doc(db, "ilaclar", id));
+                    if (!mevcut.exists() || mevcut.data().kullaniciEmail !== aktifKullaniciEmail) {
+                        alert("Bu ilacı silme yetkiniz yok.");
+                        return;
+                    }
+                    await deleteDoc(doc(db, "ilaclar", id));
+                    await kayitliIlaclariGetir();
+                } catch (e) { alert("Silinemedi!"); }
+            }
+        };
+
+        
+        window.kullaniciIlacDuzenle = async (id) => {
+            try {
+                const docSnap = await getDoc(doc(db, "ilaclar", id));
+                if (docSnap.exists()) {
+                    const veri = docSnap.data();
+                    if (veri.kullaniciEmail !== aktifKullaniciEmail) {
+                        alert("Bu ilacı düzenleme yetkiniz yok.");
+                        return;
+                    }
+                    document.getElementById('duzenlenen-id').value = id;
+                    document.getElementById('ilac-secimi').value = veri.ad;
+                    document.getElementById('doz-input').value = veri.adet;
+                    document.getElementById('birim-select').value = veri.birim;
+                    document.getElementById('saat-input').value = veri.saat;
+
+                    document.querySelectorAll('.gun-butonu').forEach(btn => {
+                        const isSelected = (veri.gunler || []).includes(btn.innerText);
+                        btn.classList.toggle('aktif', isSelected);
+                        btn.classList.toggle('secili', isSelected);
+                    });
+
+                    document.querySelectorAll('.onem-butonu').forEach(btn => {
+                        const isSelected = btn.innerText === veri.onem;
+                        btn.classList.toggle('aktif', isSelected);
+                        btn.classList.toggle('secili', isSelected);
+                    });
+
+                    const btn = document.getElementById('ana-buton');
+                    btn.innerText = "Güncellemeyi Kaydet";
+                    btn.style.backgroundColor = "#27ae60";
+                    window.scrollTo(0, 0);
+                }
+            } catch (e) { console.error(e); }
+        };
+    </script>
+</body>
+</html>

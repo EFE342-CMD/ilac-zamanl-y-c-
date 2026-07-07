@@ -1,0 +1,85 @@
+body, html {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: inherit;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: sans-serif;
+}
+
+.ana-icerik {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+}
+
+.panel-baslik {
+    color: inherit;
+    font-family: 'Gill Sans', sans-serif;
+    margin-bottom: 40px;
+    text-align: center;
+    position: absolute;
+    top: 100px;
+}
+
+.kutular-alani {
+    display: flex;
+    flex-wrap: wrap; 
+    justify-content: center;
+    gap: 30px; 
+    width: 100%;
+}
+
+
+.admin-kutusu, .admin-ilac-ekleme-kutusu {
+    width: 250px;
+    height: 250px;
+    background-color: rgb(93, 62, 228);
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.admin-kutusu:hover, .admin-ilac-ekleme-kutusu:hover {
+    transform: translateY(-10px);
+}
+
+.admin-kutusu img, .admin-ilac-ekleme-kutusu img {
+    width: 130px;
+    height: 130px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.admin-kutusu span, .admin-ilac-ekleme-kutusu span {
+    color: white;
+    font-weight: bold;
+}
+
+
+@media screen and (max-width: 600px) {
+    .admin-kutusu, .admin-ilac-ekleme-kutusu {
+        width: 180px;
+        height: 180px;
+    }
+
+    .admin-kutusu img, .admin-ilac-ekleme-kutusu img {
+        width: 90px; 
+        height: 90px;
+    }
+
+    .panel-baslik {
+        font-size: 24px;
+        position: absolute;
+        top: 150px;
+    }
+}

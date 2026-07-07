@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kullanıcı Girişi</title>
+    <script src="../Karanlık Mod/theme.js"></script>
+    <link rel="stylesheet" href="../Css/kullanici_girisi.css">
+    <link rel="stylesheet" href="../Karanlık Mod/theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body style="background-color: rgb(53, 34, 226); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0;">
+
+<div class="container">
+    <div class="baslik">Kullanıcı Kayıt Olma Paneli</div>
+    <form action="" class="form">
+        <input required="" class="input" type="email" name="email" id="email" placeholder="E-mail">
+        <input required="" class="input" type="password" name="password" id="password" placeholder="Şifre">
+        <input required="" class="input" type="password" name="password" id="passwordt" placeholder="Şifre Tekrar">
+        
+       
+        
+       
+        <input class="login-button" type="button" value="Kayıt Ol"  onclick="kayitOl()">
+    </form>
+</div>
+
+
+
+
+
+<script type="module">
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, addDoc } 
+    from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    
+    
+    const firebaseConfig = {
+      apiKey: "AIzaSyADPisrMeZHecATqNFZg2OoANvlN6pL_bI",
+      authDomain: "ilac-zamanlayici.firebaseapp.com",
+      projectId: "ilac-zamanlayici",
+      storageBucket: "ilac-zamanlayici.firebasestorage.app",
+      messagingSenderId: "288018908216",
+      appId: "288018908216"
+    };
+    
+    // Başlat
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    
+   
+    window.kayitOl = async () => {
+      const email = document.getElementById('email').value;
+      const sifre = document.getElementById('password').value;
+      const sifret = document.getElementById('passwordt').value;
+    
+  
+      if (!email || !sifre || !sifret) {
+        alert("⚠️ Tüm alanları doldur!");
+        return;
+      }
+    
+   else  if (sifre !== sifret) {
+        alert("❌ Şifreler aynı değil!");
+        return;
+      }
+    
+      try {
+       
+        const q = query(collection(db, "kulanici"), where("email", "==", email));
+        const kontrol = await getDocs(q);
+    
+        if (!kontrol.empty) {
+          alert("❌ Bu email zaten kayıtlı!");
+          return;
+        }
+    
+        
+        await addDoc(collection(db, "kulanici"), {
+          email: email,
+          sifre: sifre
+        });
+    
+        alert("✅ Kayıt başarılı!");
+        window.location.href = "kullanici_girisi.html";
+    
+      } catch (error) {
+        console.error(error);
+        alert("❌ Hata oluştu!");
+      }
+    };
+    
+    </script> 
+   
+    
+</body>
+</html>
